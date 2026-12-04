@@ -8,7 +8,12 @@ const TXT = {
    perPerson:'a persona',nothing:'Nessuna ricetta con questi filtri. Allarga il budget o il tempo.',pitch:'Pitch',noMiss:'hai già tutto!',steps:'Come si fa',veg:'Vegetariano',
    menuT:'Il tuo menu',menuS:'Le ricette che hai scelto. Toccane una per vedere come si fa.',menuE:'Nessuna ricetta scelta. Vai su Stasera e scorri a destra ♥',
    missing:'da comprare',cooked:'✓ Cucinato',remove:'Rimuovi dal menu',close:'Chiudi',persons:'persone',addPh:'Aggiungi un articolo…',addB:'Aggiungi',
-   clearDone:'Svuota comprati',share:'Condividi',copied:'Lista copiata 📋',install:'Installa',other:'Altro',reset:'Azzera tutto',resetQ:'Cancellare menu, frigo e lista?',allBought:'Spesa completa! 🎉'},
+   clearDone:'Svuota comprati',share:'Condividi',copied:'Lista copiata 📋',install:'Installa',other:'Altro',reset:'Azzera tutto',resetQ:'Cancellare menu, frigo e lista?',allBought:'Spesa completa! 🎉',
+   kSweet:'☕ Colazione e dolci',diet:'Dieta',dVeg:'🌱 Vegetariano',dVegan:'🌿 Vegano',dGf:'🌾 Senza glutine',dLf:'🥛 Senza lattosio',
+   forYou:'✨ Per te',season:'🍃 Di stagione',addMissing:'🛒 Aggiungi alla spesa ciò che manca',shareRecipe:'📤 Condividi la ricetta',
+   remindT:'⏰ Promemoria alle 17:30',remindOn:'Attivo',remindOff:'Disattivato',remindMsg:'Sono le 17:30: cosa mangi stasera? 🍽️',
+   remindNote:'Ti avvisa alle 17:30 se l\'app è aperta, altrimenti alla prossima apertura. Su Android, con l\'app installata, anche ad app chiusa.',
+   remindDenied:'Notifiche bloccate: il promemoria apparirà nell\'app',remindOpen:'Scegli',ingrShort:'ingr.',copiedRecipe:'Ricetta copiata 📋'},
  fr:{tuto:'Revoir le tutoriel',recipes:'Recettes',recipesT:'Toutes les recettes',recipesS:'recettes : cherche par nom ou ingrédient',searchPh:'Chercher… (ex. potiron, poulet)',noResults:'Aucun résultat',addMenu:'＋ Ajouter au menu',inMenu:'✓ Dans le menu',
    kAll:'Tout',kPasta:'🍝 Pâtes',kRice:'🍚 Riz',kSoup:'🥣 Soupes',kMeat:'🍗 Viande',kFish:'🐟 Poisson',kOther:'🥗 Autre',filters:'Filtres',
    statCooked:'plats cuisinés',statSaved:'ingrédients sauvés du gaspillage',addedMenu:'Ajouté au menu',
@@ -18,23 +23,32 @@ const TXT = {
    perPerson:'par personne',nothing:'Aucune recette avec ces filtres. Élargis le budget ou le temps.',pitch:'Pitch',noMiss:'tu as déjà tout !',steps:'Comment faire',veg:'Végétarien',
    menuT:'Ton menu',menuS:'Les recettes que tu as choisies. Touche-en une pour voir comment faire.',menuE:'Aucune recette choisie. Va sur Ce soir et swipe à droite ♥',
    missing:'à acheter',cooked:'✓ Cuisiné',remove:'Retirer du menu',close:'Fermer',persons:'personnes',addPh:'Ajouter un article…',addB:'Ajouter',
-   clearDone:'Vider les achetés',share:'Partager',copied:'Liste copiée 📋',install:'Installer',other:'Autre',reset:'Tout remettre à zéro',resetQ:'Effacer menu, frigo et liste ?',allBought:'Courses terminées ! 🎉'}
+   clearDone:'Vider les achetés',share:'Partager',copied:'Liste copiée 📋',install:'Installer',other:'Autre',reset:'Tout remettre à zéro',resetQ:'Effacer menu, frigo et liste ?',allBought:'Courses terminées ! 🎉',
+   kSweet:'☕ Petit-déj & desserts',diet:'Régime',dVeg:'🌱 Végétarien',dVegan:'🌿 Végan',dGf:'🌾 Sans gluten',dLf:'🥛 Sans lactose',
+   forYou:'✨ Pour toi',season:'🍃 De saison',addMissing:'🛒 Ajouter ce qui manque aux courses',shareRecipe:'📤 Partager la recette',
+   remindT:'⏰ Rappel à 17h30',remindOn:'Activé',remindOff:'Désactivé',remindMsg:'Il est 17h30 : on mange quoi ce soir ? 🍽️',
+   remindNote:'Te prévient à 17h30 si l\'app est ouverte, sinon à la prochaine ouverture. Sur Android, avec l\'app installée, même app fermée.',
+   remindDenied:'Notifications bloquées : le rappel s\'affichera dans l\'app',remindOpen:'Choisir',ingrShort:'ingr.',copiedRecipe:'Recette copiée 📋'}
 };
 
 const KEY='cosamangio.v2', OLDKEY='cosamangio.v1';
 const TABS=['tonight','recipes','menu','fridge','list'];
-const KINDS=['all','pasta','rice','soup','meat','fish','other'];
+const KINDS=['all','pasta','rice','soup','meat','fish','other','sweet'];
+const DIETS=['veg','vegan','gf','lf'];
 const FISH=['tonno','acciughe','merluzzo','gamberi','salmone'], MEAT=['pollo','guanciale','salsiccia','macinato','prosciutto'];
-// Type de plat déduit automatiquement des ingrédients et du nom
-R.forEach(r=>{
+// Type de plat déduit des ingrédients et du nom, sauf s'il est donné (k)
+function kindOf(r){
   const ks=r.i.map(a=>a[0]);
-  r.k=/zuppa|crema|vellutata|minestrone|pappa/i.test(r.n[0])?'soup'
+  return /zuppa|crema|vellutata|minestrone|pappa|soupe|velouté/i.test(r.n[0]+' '+r.n[1])?'soup'
     :(ks.includes('pasta')||ks.includes('gnocchi'))?'pasta'
     :ks.includes('riso')?'rice'
     :ks.some(k=>FISH.includes(k))?'fish'
     :ks.some(k=>MEAT.includes(k))?'meat':'other';
-});
-const DEFAULTS=()=>({onboarded:false,kind:'all',fopen:false,q:'',stats:{cooked:0,saved:0},theme:'auto',lang:'it',tab:'tonight',fridge:['pasta','uova','pomodoro','zucchine','parmigiano'],time:30,budget:4,veg:false,persons:2,skipped:[],menu:[],list:[],urgent:[],last:null});
+}
+R.forEach(r=>{ if(!r.k) r.k=kindOf(r); });
+// Langue du téléphone au premier lancement : français si l'appareil est en français, sinon italien
+const LANG0=(navigator.languages||[navigator.language||'']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>x==='fr'||x==='it')||'it';
+const DEFAULTS=()=>({onboarded:false,kind:'all',fopen:false,q:'',stats:{cooked:0,saved:0},theme:'auto',lang:LANG0,diets:[],taste:{},remind:false,lastRemind:'',mineOnly:false,tab:'tonight',fridge:['pasta','uova','pomodoro','zucchine','parmigiano'],time:30,budget:4,persons:2,skipped:[],menu:[],list:[],urgent:[],last:null});
 let S=DEFAULTS();
 try{const x=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY)||'null'); if(x){ S=Object.assign(S,x); if(x.onboarded===undefined) S.onboarded=true; }}catch(e){}
 S.menu=S.menu.filter(id=>RMAP[id]);
@@ -42,6 +56,8 @@ S.list=S.list.filter(x=>x.c||ING[x.k]);
 S.urgent=(S.urgent||[]).filter(k=>ING[k]&&S.fridge.includes(k));
 if(!TABS.includes(S.tab)) S.tab='tonight';
 if(!KINDS.includes(S.kind)) S.kind='all';
+if(S.veg){ if(!S.diets.includes('veg')) S.diets.push('veg'); } delete S.veg;
+S.diets=(S.diets||[]).filter(d=>DIETS.includes(d)); S.taste=S.taste||{};
 S.q=''; S.stats=Object.assign({cooked:0,saved:0},S.stats);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const L=()=>S.lang==='fr'?1:0;
@@ -62,11 +78,39 @@ function need(k){
   return q?fq(q,u):'';
 }
 
+// ---- régimes et saisons ----
+const ks=r=>r.i.map(a=>a[0]);
+const isLact=k=>ING[k]&&ING[k][3]==='lat'&&k!=='uova';
+const DIETOK={
+  veg:r=>!!r.v,
+  vegan:r=>!!r.v&&!ks(r).some(k=>isLact(k)||ANIMAL.includes(k)),
+  gf:r=>!ks(r).some(k=>GLUTEN.includes(k)),
+  lf:r=>!ks(r).some(isLact)
+};
+const fitsDiet=r=>S.diets.every(d=>DIETOK[d](r));
+const fits=r=>r.t<=S.time && r.c<=S.budget && fitsDiet(r) && (S.kind==='all'||r.k===S.kind);
+// De saison : au moins un ingrédient saisonnier de saison, aucun hors saison
+function inSeason(r){
+  const m=new Date().getMonth()+1, sk=ks(r).filter(k=>SEASON[k]);
+  return sk.length>0 && sk.every(k=>SEASON[k].includes(m));
+}
+
+// ---- goûts : chaque swipe ajuste un score par ingrédient et par type de plat ----
+function learn(r,d){
+  const T=S.taste, add=(key,x)=>{T[key]=Math.max(-8,Math.min(8,Math.round(((T[key]||0)+x)*100)/100))};
+  ks(r).forEach(k=>add('i:'+k,d)); add('k:'+r.k,d);
+}
+function taste(r){
+  const T=S.taste, k=ks(r);
+  const s=k.reduce((a,x)=>a+(T['i:'+x]||0),0)/k.length+(T['k:'+r.k]||0)*.5;
+  return Math.tanh(s/3); // entre -1 et 1
+}
+
 // ---- logique ----
 function deck(){
-  return R.filter(r=>r.t<=S.time && r.c<=S.budget && (!S.veg||r.v) && (S.kind==='all'||r.k===S.kind) && !S.skipped.includes(r.id) && !S.menu.includes(r.id))
-    .map(r=>({r,urg:urgentIn(r).length,have:r.i.filter(a=>S.fridge.includes(a[0])).length/r.i.length}))
-    .sort((a,b)=>b.urg-a.urg||b.have-a.have||a.r.t-b.r.t).map(x=>x.r);
+  return R.filter(r=>fits(r) && !S.skipped.includes(r.id) && !S.menu.includes(r.id))
+    .map(r=>({r,urg:urgentIn(r).length,score:r.i.filter(a=>S.fridge.includes(a[0])).length/r.i.length+.8*taste(r)+(inSeason(r)?.25:0)}))
+    .sort((a,b)=>b.urg-a.urg||b.score-a.score||a.r.t-b.r.t).map(x=>x.r);
 }
 function urgentIn(r){return r.i.map(a=>a[0]).filter(k=>S.urgent.includes(k))}
 function missing(r){return r.i.map(a=>a[0]).filter(k=>!S.fridge.includes(k))}
@@ -96,6 +140,7 @@ function toggleFridge(k){
 }
 function undo(){
   const l=S.last; if(!l) return;
+  if(l.d&&RMAP[l.id]) learn(RMAP[l.id],-l.d);
   if(l.kind==='skip') S.skipped=S.skipped.filter(id=>id!==l.id);
   else if(l.kind==='menu') removeFromMenu(l.id);
   S.last=null;
@@ -130,6 +175,9 @@ const ICON={
   users:svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>')
 };
 const hue=r=>`--h:${(r.id*47+12)%360}`;
+// Vignette : photo si la recette en a une, sinon l'emoji
+const pic=r=>r.img?`<img src="${r.img}" alt="">`:esc(r.e);
+const rname=r=>esc(r.n[L()]);
 
 // ---- rendu ----
 let shellBuilt=false, animNext=true, tabDir=1, promoteNext=false, popIdx=-1, fFresh=false;
@@ -182,56 +230,60 @@ function viewTonight(){
   const f=(k,v)=>`<span class="chip ${S[k]===v?'on':''}" data-a="f" data-k="${k}" data-v="${v}">`;
   let cards='';
   if(!top.length){
-    const none=R.filter(r=>r.t<=S.time&&r.c<=S.budget&&(!S.veg||r.v)&&(S.kind==='all'||r.k===S.kind)&&!S.menu.includes(r.id)).length===0;
+    const none=R.filter(r=>fits(r)&&!S.menu.includes(r.id)).length===0;
     cards=`<div class="empty"><span class="big">${none?'🍽️':'🎉'}</span><p>${none?t('nothing'):t('empty')}</p>${none?'':`<br><button class="btn" data-a="reset">${t('again')}</button>`}</div>`;
   } else {
     cards=`<div class="deck">`+top.map((r,i)=>i).reverse().map(i=>{
       const r=top[i];
       return `<div class="rc ${i===1?'back1':i===2?'back2':''} ${i===0&&promoteNext?'promote':''}" data-top="${i===0?1:0}" data-id="${r.id}" style="${hue(r)}">
         <div class="stamp y">${S.lang==='it'?'LO FACCIO':'JE LE FAIS'}</div><div class="stamp n">${S.lang==='it'?'PASSO':'SUIVANT'}</div>
-        <div class="hero"><div class="plate">${r.e}</div></div>
+        <div class="hero ${r.img?'photo':''}">${r.img?`<img src="${r.img}" alt="">`:`<div class="plate">${r.e}</div>`}</div>
         ${urgentIn(r).length?`<div class="urgtag">⏳ ${t('urgentTag')} : ${urgentIn(r).map(ing).join(', ')}</div>`:''}
-        <div class="body"><h3>${r.n[L()]}</h3>
-        <div class="meta"><span>${ICON.clock}${r.t} ${t('min')}</span><span>${ICON.euro}~${r.c} € ${t('perPerson')}</span></div>
+        <div class="body"><h3>${rname(r)}</h3>
+        <div class="meta"><span>${ICON.clock}${r.t} ${t('min')}</span><span>${ICON.euro}~${r.c} € ${t('perPerson')}</span>${taste(r)>.3?`<span class="tag you">${t('forYou')}</span>`:''}${inSeason(r)?`<span class="tag sea">${t('season')}</span>`:''}${r.mine?'<span class="tag">⭐</span>':''}</div>
         <div class="ings">${ingredients(r)}</div></div></div>`}).join('')+`</div>
       <div class="actions"><button class="round no" data-a="no" aria-label="${S.lang==='fr'?'Non':'No'}">${ICON.x}</button>${S.last?`<button class="round sm" data-a="undo" aria-label="${t('undo')}" title="${t('undo')}">↶</button>`:''}<button class="round yes" data-a="yes" aria-label="${S.lang==='fr'?'Oui':'Sì'}">${ICON.heart}</button></div>`;
   }
   return `<h2>${t('title')}</h2><p class="sub">${t('sub')}</p>
     <div class="filters ${S.fopen?'open':''} ${fFresh?'fresh':''}">
       <button class="fsum" data-a="ftoggle" aria-expanded="${S.fopen}">
-        <span class="fs-txt">≤ ${S.time} ${t('min')} · ≤ ${S.budget} € · ${S.persons} ${S.persons>1?t('persons'):t('person')}${S.veg?' · 🌱':''}</span>
+        <span class="fs-txt">≤ ${S.time} ${t('min')} · ≤ ${S.budget} € · ${S.persons} ${S.persons>1?t('persons'):t('person')}${S.diets.map(d=>' · '+t('d'+d[0].toUpperCase()+d.slice(1)).split(' ')[0]).join('')}</span>
         <span class="fs-lbl">${t('filters')}</span><span class="fs-chev">${ICON.chev}</span></button>
       ${S.fopen?`
       <div class="frow"><span class="fl">${ICON.clock}</span>${[15,30,45,90].map(v=>f('time',v)+`≤ ${v}</span>`).join('')}<span class="fnote">${t('min')}</span></div>
       <div class="frow"><span class="fl">${ICON.euro}</span>${[3,4,6].map(v=>f('budget',v)+`≤ ${v} €</span>`).join('')}<span class="fnote">${t('perPerson')}</span></div>
-      <div class="frow"><span class="fl">${ICON.users}</span>${[1,2,4,6].map(v=>f('persons',v)+`${v}</span>`).join('')}<span class="fnote">${t('persons')}</span><span class="chip ${S.veg?'on':''}" data-a="veg">🌱 ${t('veg')}</span></div>`:''}
+      <div class="frow"><span class="fl">${ICON.users}</span>${[1,2,4,6].map(v=>f('persons',v)+`${v}</span>`).join('')}<span class="fnote">${t('persons')}</span></div>
+      <div class="frow wrap">${DIETS.map(d=>`<span class="chip ${S.diets.includes(d)?'on':''}" data-a="diet" data-v="${d}">${t('d'+d[0].toUpperCase()+d.slice(1))}</span>`).join('')}</div>`:''}
     </div>
     <div class="kinds">${KINDS.map(k=>f('kind',k)+t('k'+k[0].toUpperCase()+k.slice(1))+'</span>').join('')}</div>${cards}`;
 }
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function resultsHTML(){
   const q=norm(S.q||'').trim();
-  const list=R.filter(r=>!q||norm(r.n[0]+' '+r.n[1]+' '+r.i.map(a=>ING[a[0]][0]+' '+ING[a[0]][1]).join(' ')).includes(q))
+  const list=R.filter(r=>(!S.mineOnly||r.mine)&&(!q||norm(r.n[0]+' '+r.n[1]+' '+r.i.map(a=>ING[a[0]][0]+' '+ING[a[0]][1]).join(' ')).includes(q)))
     .sort((a,b)=>a.n[L()].localeCompare(b.n[L()]));
   if(!list.length) return `<div class="empty"><span class="big">🔍</span>${t('noResults')}</div>`;
   return list.map(r=>{const have=r.i.filter(a=>S.fridge.includes(a[0])).length;
-    return `<div class="mi" data-a="browse" data-v="${r.id}" style="${hue(r)}"><span class="e">${r.e}</span><div class="nm">${r.n[L()]}<small>${r.t} ${t('min')} · ~${r.c} € · ${have}/${r.i.length} ${t('ingr').toLowerCase()}</small></div>${S.menu.includes(r.id)?'<span class="inmenu">✓</span>':''}</div>`}).join('');
+    return `<div class="mi" data-a="browse" data-v="${r.id}" style="${hue(r)}"><span class="e">${pic(r)}</span><div class="nm">${r.mine?'⭐ ':''}${rname(r)}<small>${r.t} ${t('min')} · ~${r.c} € · ${have}/${r.i.length} ${t('ingrShort')}</small></div>${S.menu.includes(r.id)?'<span class="inmenu">✓</span>':''}</div>`}).join('');
 }
 function viewRecipes(){
   return `<h2>${t('recipesT')}</h2><p class="sub">${R.length} ${t('recipesS')}</p>
+   <button class="btn create" data-m="new">${mt('create')}</button>
    <input id="searchIn" class="search" type="search" placeholder="${t('searchPh')}" value="${esc(S.q||'')}" autocomplete="off">
+   ${R.some(r=>r.mine)?`<div class="kinds"><span class="chip ${S.mineOnly?'on':''}" data-m="mineOnly">${mt('mine')} · ${R.filter(r=>r.mine).length}</span></div>`:''}
    <div id="results">${resultsHTML()}</div>`;
 }
 function viewMenu(){
   const st=S.stats.cooked?`<div class="stats"><div><b>${S.stats.cooked}</b><span>${t('statCooked')}</span></div><div><b>♻️ ${S.stats.saved}</b><span>${t('statSaved')}</span></div></div>`:'';
   return `<h2>${t('menuT')}</h2><p class="sub">${t('menuS')} · 👥 ${S.persons} ${t('persons')}</p>${st}`+
    (S.menu.length?S.menu.map(id=>{const r=RMAP[id],m=missing(r).length;
-     return `<div class="mi" data-a="open" data-v="${id}" style="${hue(r)}"><span class="e">${r.e}</span><div class="nm">${r.n[L()]}<small>${r.t} ${t('min')} · ${m?`🛒 ${m} ${t('missing')}`:'✅ '+t('noMiss')}</small></div></div>`}).join('')
-    :`<div class="empty"><span class="big">📖</span>${t('menuE')}</div>`);
+     return `<div class="mi" data-a="open" data-v="${id}" style="${hue(r)}"><span class="e">${pic(r)}</span><div class="nm">${rname(r)}<small>${r.t} ${t('min')} · ${m?`🛒 ${m} ${t('missing')}`:'✅ '+t('noMiss')}</small></div></div>`}).join('')
+    :`<div class="empty"><span class="big">📖</span>${t('menuE')}</div>`)+
+   `<div class="remind"><div><b>${t('remindT')}</b><small>${t('remindNote')}</small></div><button class="switch ${S.remind?'on':''}" data-a="remind" role="switch" aria-checked="${S.remind}" aria-label="${t('remindT')}"><i></i></button></div>`;
 }
 function viewFridge(){
   return `<h2>${t('fridgeT')}</h2><p class="sub">${t('fridgeS')}</p>`+
-   ['base','veg','lat','car'].map(c=>`<div class="cat">${CATS[c][L()]}</div><div class="grid">`+
+   ['base','veg','lat','car','other'].filter(c=>Object.keys(ING).some(k=>ING[k][3]===c)).map(c=>`<div class="cat">${CATS[c][L()]}</div><div class="grid">`+
      Object.keys(ING).filter(k=>ING[k][3]===c).map(k=>`<span class="chip ${S.urgent.includes(k)?'urg':S.fridge.includes(k)?'on':''}" data-a="fr" data-v="${k}">${ING[k][2]} ${ing(k)}</span>`).join('')+`</div>`).join('');
 }
 function viewList(){
@@ -255,10 +307,13 @@ function viewList(){
 function recipeSheet(r,n,fromMenu){
   const s=document.createElement('div'); s.className='sheet';
   s.dataset.id=r.id;
-  s.innerHTML=`<div style="${hue(r)}"><div class="sh-head"><div class="grab"></div><div class="hero2">${r.e}</div><h3>${r.n[L()]}</h3></div>
+  const miss=missing(r).filter(k=>!S.list.some(x=>x.k===k&&!x.done)).length;
+  const extra=`${fromMenu==='browse'&&!S.menu.includes(r.id)&&miss?`<button class="btn sec wide" data-a="addMissing" data-v="${r.id}">${t('addMissing')} (${miss})</button>`:''}
+    <div class="row2"><button class="btn sec" data-a="shareRecipe" data-v="${r.id}">${t('shareRecipe')}</button>${r.mine?`<button class="btn sec" data-m="edit" data-v="${r.id}">${mt('edit')}</button>`:''}</div>`;
+  s.innerHTML=`<div style="${hue(r)}"><div class="sh-head"><div class="grab"></div>${r.img?`<div class="hero2 photo"><img src="${r.img}" alt=""></div>`:`<div class="hero2">${esc(r.e)}</div>`}<h3>${rname(r)}</h3></div>
     <div class="meta"><span>${ICON.clock}${r.t} ${t('min')}</span><span>${ICON.euro}~${r.c} € ${t('perPerson')}</span><span>${ICON.users}${S.persons}</span></div>
     <h4>${t('ingr')}</h4><div class="ings">${ingredients(r,true)}</div>
-    <h4>${t('steps')}</h4><p>${r.s[L()]}</p>
+    <h4>${t('steps')}</h4><p class="steps">${esc(r.s[L()])}</p>
     ${fromMenu==='browse'?(S.menu.includes(r.id)
       ?`<button class="btn" style="width:100%" data-a="cooked" data-v="${r.id}">${t('cooked')}</button>
         <div class="row2"><button class="btn sec" data-a="unmenu" data-v="${r.id}">${t('remove')}</button><button class="btn sec" data-a="closeSheet">${t('close')}</button></div>`
@@ -267,7 +322,7 @@ function recipeSheet(r,n,fromMenu){
     :fromMenu?`<button class="btn" style="width:100%" data-a="cooked" data-v="${r.id}">${t('cooked')}</button>
       <div class="row2"><button class="btn sec" data-a="unmenu" data-v="${r.id}">${t('remove')}</button><button class="btn sec" data-a="closeSheet">${t('close')}</button></div>`
     :`<p class="ok">${n?`🛒 ${n} ${t('added')}`:`✅ ${t('noMiss')}`}</p>
-      <button class="btn" style="width:100%" data-a="closeSheet">${t('cook')}</button>`}</div>`;
+      <button class="btn" style="width:100%" data-a="closeSheet">${t('cook')}</button>`}${extra}</div>`;
   s.addEventListener('click',e=>{if(e.target===s)closeSheet(s)});
   $('#app').appendChild(s);
   sheetDrag(s);
@@ -288,7 +343,8 @@ function decide(yes){
   if(yes){ buzz(14); confetti({x:box.left+box.width/2,y:box.top+box.height/2,count:26,power:9,shape:'heart',spread:Math.PI*1.5}); }
   setTimeout(()=>{
     let n=0;
-    if(yes){ n=addToMenu(r); S.last={kind:'menu',id:r.id}; } else { S.skipped.push(r.id); S.last={kind:'skip',id:r.id}; }
+    learn(r,yes?1:-.4);
+    if(yes){ n=addToMenu(r); S.last={kind:'menu',id:r.id,d:1}; } else { S.skipped.push(r.id); S.last={kind:'skip',id:r.id,d:-.4}; }
     save(); promoteNext=true; render();
     if(yes) recipeSheet(r,n,false);
   },300);
@@ -334,7 +390,7 @@ window.addEventListener('appinstalled',()=>{deferredInstall=null;render()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('#app [data-a]'); if(!b) return;
   const a=b.dataset.a, v=b.dataset.v;
-  if(a==='lang'){S.lang=S.lang==='it'?'fr':'it'}
+  if(a==='lang'){S.lang=S.lang==='it'?'fr':'it'; if(S.remind) syncRemind();}
   else if(a==='tab'){ if(S.tab===v) return; tabDir=TABS.indexOf(v)>TABS.indexOf(S.tab)?1:-1; S.tab=v; animNext=true; buzz(6); }
   else if(a==='theme'){
     const r=b.getBoundingClientRect();
@@ -350,7 +406,19 @@ document.addEventListener('click',e=>{
     confetti({x:br.left+br.width/2,y:br.top,count:30,power:10,shape:'heart',spread:Math.PI*1.2}); buzz(14);
     save(); closeSheet(b.closest('.sheet')); render(); toast(t('addedMenu')+(n?' · 🛒 '+n:'')); return;
   }
-  else if(a==='veg'){S.veg=!S.veg}
+  else if(a==='diet'){S.diets=S.diets.includes(v)?S.diets.filter(d=>d!==v):S.diets.concat(v)}
+  else if(a==='remind'){return toggleRemind()}
+  else if(a==='addMissing'){
+    const r=RMAP[+v], ms=missing(r).filter(k=>!S.list.some(x=>x.k===k&&!x.done));
+    ms.forEach(k=>S.list.push({k,done:false})); save(); closeSheet(b.closest('.sheet')); render(); toast('🛒 '+ms.length+' '+t('added')); return;
+  }
+  else if(a==='shareRecipe'){
+    const r=RMAP[+v], txt=`${r.e} ${r.n[L()]}\n⏱️ ${r.t} ${t('min')} · 👥 ${S.persons}\n\n${t('ingr')}:\n`+
+      r.i.map(([k,q,u])=>`• ${ING[k][L()]} (${fq(q*S.persons,u)})`).join('\n')+(r.s[L()]?`\n\n${t('steps')}:\n${r.s[L()]}`:'');
+    if(navigator.share) navigator.share({title:r.n[L()],text:txt}).catch(()=>{});
+    else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast(t('copiedRecipe')),()=>{});
+    return;
+  }
   else if(a==='fr'){toggleFridge(v)}
   else if(a==='buy'){
     popIdx=+v; toggleBought(+v);
@@ -367,7 +435,7 @@ document.addEventListener('click',e=>{
     if(a==='cooked'){
       const r=b.getBoundingClientRect(); confetti({x:r.left+r.width/2,y:r.top,count:90,power:13,spread:Math.PI*1.1}); buzz([12,50,12]);
       const rec=RMAP[+v], used=urgentIn(rec);
-      S.stats.cooked++; S.stats.saved+=used.length; S.urgent=S.urgent.filter(k=>!used.includes(k));
+      S.stats.cooked++; S.stats.saved+=used.length; learn(rec,1.5); S.urgent=S.urgent.filter(k=>!used.includes(k));
     }
     removeFromMenu(+v); closeSheet(sh);
   }
@@ -406,5 +474,68 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight') decide(true); else if(e.key==='ArrowLeft') decide(false);
 });
 
+// ---- rappel de 17h30 ----
+// App ouverte : notification (ou bandeau si l'app est au premier plan). App fermée : sur Android avec l'app
+// installée, le service worker vérifie l'heure grâce à la synchro périodique (Chrome) et notifie.
+const REMIND_FROM=17*60+30, REMIND_TO=21*60;
+const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+async function remindCfg(patch){
+  if(!('caches' in window)) return null;
+  try{
+    const c=await caches.open('cm-settings'), r=await c.match('/__remind');
+    const cfg=Object.assign({on:false,last:''},r?await r.json():{});
+    if(patch){ Object.assign(cfg,patch); await c.put('/__remind',new Response(JSON.stringify(cfg),{headers:{'content-type':'application/json'}})); }
+    return cfg;
+  }catch(e){ return null; }
+}
+const syncRemind=()=>remindCfg({on:S.remind,title:'Cosa Mangio?',body:t('remindMsg'),last:S.lastRemind||''});
+async function periodic(on){
+  try{
+    const reg=await navigator.serviceWorker.ready; if(!('periodicSync' in reg)) return;
+    if(!on) return reg.periodicSync.unregister('remind');
+    const p=await navigator.permissions.query({name:'periodic-background-sync'});
+    if(p.state==='granted') await reg.periodicSync.register('remind',{minInterval:60*60*1000});
+  }catch(e){}
+}
+async function toggleRemind(){
+  S.remind=!S.remind;
+  const now=new Date(), m=now.getHours()*60+now.getMinutes();
+  // Activé après 17h30 : on ne prévient pas tout de suite, on commence demain
+  if(S.remind) S.lastRemind=m>=REMIND_FROM?dayKey(now):'';
+  save(); render();
+  if(S.remind&&'Notification' in window){
+    if(Notification.permission==='default'){ try{ await Notification.requestPermission(); }catch(e){} }
+    if(Notification.permission==='denied') toast(t('remindDenied'));
+  }
+  syncRemind(); periodic(S.remind);
+}
+async function checkRemind(){
+  if(!S.remind) return;
+  const now=new Date(), m=now.getHours()*60+now.getMinutes(), day=dayKey(now);
+  if(m<REMIND_FROM||m>REMIND_TO||S.lastRemind===day) return;
+  const cfg=await remindCfg(); if(cfg&&cfg.last===day){ S.lastRemind=day; save(); return; }
+  S.lastRemind=day; save(); syncRemind();
+  if(document.visibilityState==='visible') return showRemindBanner();
+  if('Notification' in window&&Notification.permission==='granted'){
+    try{ const reg=await navigator.serviceWorker.ready; reg.showNotification('Cosa Mangio?',{body:t('remindMsg'),icon:'icons/icon-192.png',tag:'remind'}); }
+    catch(e){ try{ new Notification('Cosa Mangio?',{body:t('remindMsg'),icon:'icons/icon-192.png'}); }catch(e2){} }
+  }
+}
+function showRemindBanner(){
+  if($('.banner')) return;
+  const d=document.createElement('div'); d.className='banner';
+  d.innerHTML=`<span>${t('remindMsg')}</span><button class="btn" data-b="go">${t('remindOpen')}</button><button class="x" data-b="x" aria-label="${t('close')}">✕</button>`;
+  d.addEventListener('click',e=>{
+    const b=e.target.closest('[data-b]'); if(!b) return;
+    if(b.dataset.b==='go'&&S.tab!=='tonight'){ tabDir=-1; S.tab='tonight'; animNext=true; save(); render(); }
+    d.classList.add('out'); setTimeout(()=>d.remove(),250);
+  });
+  $('#app').appendChild(d); buzz([10,40,10]);
+}
+setInterval(checkRemind,30000);
+document.addEventListener('visibilitychange',checkRemind);
+if(S.remind){ syncRemind(); periodic(true); }
+
 render();
 splash();
+setTimeout(checkRemind,2500);
